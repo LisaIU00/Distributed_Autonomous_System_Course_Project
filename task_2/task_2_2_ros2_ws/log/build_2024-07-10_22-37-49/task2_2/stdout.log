@@ -1,0 +1,16 @@
+running develop
+running egg_info
+writing task2_2.egg-info/PKG-INFO
+writing dependency_links to task2_2.egg-info/dependency_links.txt
+writing entry points to task2_2.egg-info/entry_points.txt
+writing requirements to task2_2.egg-info/requires.txt
+writing top-level names to task2_2.egg-info/top_level.txt
+reading manifest file 'task2_2.egg-info/SOURCES.txt'
+writing manifest file 'task2_2.egg-info/SOURCES.txt'
+running build_ext
+Creating /home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/install/task2_2/lib/python3.8/site-packages/task2-2.egg-link (link to .)
+Installing data_collector script to /home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/install/task2_2/lib/task2_2
+Installing generic_agent script to /home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/install/task2_2/lib/task2_2
+
+Installed /home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/build/task2_2
+running symlink_data

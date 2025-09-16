@@ -1,0 +1,27 @@
+[1.425s] Invoking command in '/home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/build/task2_3': PYTHONPATH=/home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/build/task2_3/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/install/task2_3/lib/python3.8/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated setup.py develop --editable --build-directory /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/build/task2_3/build --no-deps symlink_data
+[1.969s] running develop
+[2.135s] running egg_info
+[2.136s] creating task2_3.egg-info
+[2.137s] writing task2_3.egg-info/PKG-INFO
+[2.138s] writing dependency_links to task2_3.egg-info/dependency_links.txt
+[2.139s] writing entry points to task2_3.egg-info/entry_points.txt
+[2.140s] writing requirements to task2_3.egg-info/requires.txt
+[2.141s] writing top-level names to task2_3.egg-info/top_level.txt
+[2.143s] writing manifest file 'task2_3.egg-info/SOURCES.txt'
+[2.199s] reading manifest file 'task2_3.egg-info/SOURCES.txt'
+[2.201s] writing manifest file 'task2_3.egg-info/SOURCES.txt'
+[2.287s] running build_ext
+[2.288s] Creating /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/install/task2_3/lib/python3.8/site-packages/site.py
+[2.293s] Creating /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/install/task2_3/lib/python3.8/site-packages/task2-3.egg-link (link to .)
+[2.295s] Installing data_collector script to /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/install/task2_3/lib/task2_3
+[2.296s] Installing generic_agent script to /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/install/task2_3/lib/task2_3
+[2.297s] 
+[2.298s] Installed /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/build/task2_3
+[2.299s] running symlink_data
+[2.300s] creating /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/install/task2_3/share/ament_index
+[2.302s] creating /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/install/task2_3/share/ament_index/resource_index
+[2.302s] creating /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/install/task2_3/share/ament_index/resource_index/packages
+[2.303s] symbolically linking /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/build/task2_3/resource/task2_3 -> /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/install/task2_3/share/ament_index/resource_index/packages
+[2.304s] symbolically linking /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/build/task2_3/package.xml -> /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/install/task2_3/share/task2_3
+[2.305s] symbolically linking /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/build/task2_3/launch_folder/task2_3_launch.py -> /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/install/task2_3/share/task2_3
+[2.337s] Invoked command in '/home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/build/task2_3' returned '0': PYTHONPATH=/home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/build/task2_3/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/install/task2_3/lib/python3.8/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated setup.py develop --editable --build-directory /home/lisa/Desktop/progetto/task2/task_2_3_ros2_ws/build/task2_3/build --no-deps symlink_data

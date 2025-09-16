@@ -1,0 +1,18 @@
+[1.462s] Invoking command in '/home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_2_ros2_ws/build/task2_2': PYTHONPATH=/home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_2_ros2_ws/build/task2_2/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_2_ros2_ws/install/task2_2/lib/python3.8/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated setup.py develop --editable --build-directory /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_2_ros2_ws/build/task2_2/build --no-deps symlink_data
+[1.798s] running develop
+[1.965s] running egg_info
+[1.966s] writing task2_2.egg-info/PKG-INFO
+[1.971s] writing dependency_links to task2_2.egg-info/dependency_links.txt
+[1.973s] writing entry points to task2_2.egg-info/entry_points.txt
+[1.975s] writing requirements to task2_2.egg-info/requires.txt
+[1.976s] writing top-level names to task2_2.egg-info/top_level.txt
+[2.116s] reading manifest file 'task2_2.egg-info/SOURCES.txt'
+[2.132s] writing manifest file 'task2_2.egg-info/SOURCES.txt'
+[2.300s] running build_ext
+[2.312s] Creating /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_2_ros2_ws/install/task2_2/lib/python3.8/site-packages/task2-2.egg-link (link to .)
+[2.314s] Installing data_collector script to /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_2_ros2_ws/install/task2_2/lib/task2_2
+[2.314s] Installing generic_agent script to /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_2_ros2_ws/install/task2_2/lib/task2_2
+[2.318s] 
+[2.319s] Installed /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_2_ros2_ws/build/task2_2
+[2.320s] running symlink_data
+[2.501s] Invoked command in '/home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_2_ros2_ws/build/task2_2' returned '0': PYTHONPATH=/home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_2_ros2_ws/build/task2_2/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_2_ros2_ws/install/task2_2/lib/python3.8/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated setup.py develop --editable --build-directory /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_2_ros2_ws/build/task2_2/build --no-deps symlink_data

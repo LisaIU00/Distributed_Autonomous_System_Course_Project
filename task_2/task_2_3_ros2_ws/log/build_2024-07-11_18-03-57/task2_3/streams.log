@@ -1,0 +1,21 @@
+[1.537s] Invoking command in '/home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/build/task2_3': PYTHONPATH=/home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/build/task2_3/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/install/task2_3/lib/python3.8/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated setup.py develop --editable --build-directory /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/build/task2_3/build --no-deps symlink_data
+[2.069s] running develop
+[2.467s] running egg_info
+[2.468s] writing task2_3.egg-info/PKG-INFO
+[2.475s] writing dependency_links to task2_3.egg-info/dependency_links.txt
+[2.475s] writing entry points to task2_3.egg-info/entry_points.txt
+[2.475s] writing requirements to task2_3.egg-info/requires.txt
+[2.475s] writing top-level names to task2_3.egg-info/top_level.txt
+[2.619s] reading manifest file 'task2_3.egg-info/SOURCES.txt'
+[2.620s] writing manifest file 'task2_3.egg-info/SOURCES.txt'
+[2.756s] running build_ext
+[2.758s] Creating /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/install/task2_3/lib/python3.8/site-packages/task2-3.egg-link (link to .)
+[2.766s] Installing data_collector script to /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/install/task2_3/lib/task2_3
+[2.767s] Installing generic_agent script to /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/install/task2_3/lib/task2_3
+[2.768s] 
+[2.777s] Installed /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/build/task2_3
+[2.777s] running symlink_data
+[2.801s] symbolically linking /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/build/task2_3/resource/task2_3 -> /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/install/task2_3/share/ament_index/resource_index/packages
+[2.801s] symbolically linking /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/build/task2_3/package.xml -> /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/install/task2_3/share/task2_3
+[2.801s] symbolically linking /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/build/task2_3/launch_folder/task2_3_launch.py -> /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/install/task2_3/share/task2_3
+[2.907s] Invoked command in '/home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/build/task2_3' returned '0': PYTHONPATH=/home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/build/task2_3/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/install/task2_3/lib/python3.8/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated setup.py develop --editable --build-directory /home/lisa/Desktop/[DAS2024]Group11/task_2/task_2_3_ros2_ws/build/task2_3/build --no-deps symlink_data

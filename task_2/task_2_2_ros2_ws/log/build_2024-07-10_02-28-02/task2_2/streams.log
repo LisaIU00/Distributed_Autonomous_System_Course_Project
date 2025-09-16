@@ -1,0 +1,18 @@
+[1.477s] Invoking command in '/home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/build/task2_2': PYTHONPATH=/home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/build/task2_2/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/install/task2_2/lib/python3.8/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated setup.py develop --editable --build-directory /home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/build/task2_2/build --no-deps symlink_data
+[1.896s] running develop
+[2.067s] running egg_info
+[2.069s] writing task2_2.egg-info/PKG-INFO
+[2.089s] writing dependency_links to task2_2.egg-info/dependency_links.txt
+[2.092s] writing entry points to task2_2.egg-info/entry_points.txt
+[2.098s] writing requirements to task2_2.egg-info/requires.txt
+[2.101s] writing top-level names to task2_2.egg-info/top_level.txt
+[2.157s] reading manifest file 'task2_2.egg-info/SOURCES.txt'
+[2.169s] writing manifest file 'task2_2.egg-info/SOURCES.txt'
+[2.263s] running build_ext
+[2.265s] Creating /home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/install/task2_2/lib/python3.8/site-packages/task2-2.egg-link (link to .)
+[2.268s] Installing data_collector script to /home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/install/task2_2/lib/task2_2
+[2.270s] Installing generic_agent script to /home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/install/task2_2/lib/task2_2
+[2.273s] 
+[2.274s] Installed /home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/build/task2_2
+[2.275s] running symlink_data
+[2.397s] Invoked command in '/home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/build/task2_2' returned '0': PYTHONPATH=/home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/build/task2_2/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/install/task2_2/lib/python3.8/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated setup.py develop --editable --build-directory /home/lisa/Desktop/progetto/task2/task_2_2_ros2_ws/build/task2_2/build --no-deps symlink_data

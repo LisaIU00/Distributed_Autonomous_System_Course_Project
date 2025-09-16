@@ -1,0 +1,15 @@
+package.xml
+setup.cfg
+setup.py
+launch_folder/task2_2_launch.py
+resource/task2_2
+task2_2/__init__.py
+task2_2/data_collector.py
+task2_2/the_agent.py
+task2_2.egg-info/PKG-INFO
+task2_2.egg-info/SOURCES.txt
+task2_2.egg-info/dependency_links.txt
+task2_2.egg-info/entry_points.txt
+task2_2.egg-info/requires.txt
+task2_2.egg-info/top_level.txt
+task2_2.egg-info/zip-safe

@@ -1,0 +1,4 @@
+[console_scripts]
+data_collector = task2_3.data_collector:main
+generic_agent = task2_3.the_agent:main
+

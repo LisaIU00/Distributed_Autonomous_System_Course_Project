@@ -1,0 +1,1172 @@
+%
+% Template for DAS course projects
+%
+\documentclass[a4paper,11pt,oneside]{book}
+\usepackage[latin1]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb,amsmath,color}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[utf8]{inputenc} % Permette l'uso di caratteri accentati direttamente
+\usepackage[T1]{fontenc}    % Usa font T1 per un migliore supporto dei caratteri accentati
+\usepackage{lmodern}        % Usa il pacchetto Latin Modern per una migliore resa dei caratteri\usepackage[utf8]{inputenc} % Permette l'uso di caratteri accentati direttamente
+\usepackage[T1]{fontenc}    % Usa font T1 per un migliore supporto dei caratteri accentati
+\usepackage{lmodern}        % Usa il pacchetto Latin Modern per una migliore resa dei caratteri
+\usepackage[italian]{babel} % Opzionale: setta il linguaggio del documento a italiano
+
+
+\begin{document}
+\pagestyle{myheadings}
+
+%%%%%%%%%%% Cover %%%%%%%%%%%
+\thispagestyle{empty}                                                 
+\begin{center}                                                            
+    \vspace{5mm}
+    {\LARGE UNIVERSIT\`A DI BOLOGNA} \\                       
+      \vspace{5mm}
+\end{center}
+\begin{center}
+  \includegraphics[scale=.27]{figs/logo_unibo}
+\end{center}
+\begin{center}
+      \vspace{5mm}
+      {\LARGE School of Engineering} \\
+        \vspace{3mm}
+      {\Large Master Degree in Automation Engineering} \\
+      \vspace{20mm}
+      {\LARGE Distributed Autonomous Systems} \\
+      \vspace{5mm}{\Large\textbf{Distributed Classification via Logistic Regression and\\ Aggregative Optimization for Multi-Robot Systems}}                  
+      \vspace{15mm}
+\end{center}
+\begin{flushleft}                                                                              
+     {\large Professors:}\\
+     \textbf{\@ Giuseppe Notarstefano} \\
+     \textbf{\@ Ivano Notarnicola} \\        
+     \vspace{13mm}
+\end{flushleft}
+\begin{flushright}
+      {\large Students:}\\
+      \textbf{\@ Davide Di Molfetta} \\
+      \textbf{\@ Lisa Innocenti Uccini} \\ 
+\end{flushright}        %capoverso allineato a destra
+\begin{center}
+\vfill
+      {\large Academic year \@2023/2024} \\
+\end{center}
+
+
+
+\newpage
+\thispagestyle{empty}
+
+%%%%%%%%%%% Abstract %%%%%%%%%%%%
+\begin{center}
+\chapter*{}
+\thispagestyle{empty}
+{\Huge \textbf{Abstract}}\\
+\vspace{15mm}
+The project consists in two main tasks. The first one involves a data analytics application, while the second one deals with the control of multi-robot systems in ROS 2.
+In the first task it is required to classify a set of points, first in a version in which the (centralized) Gradient Method algorithm is applied and subsequently in a version in which the Gradient Tracking algorithm is applied.
+In the second task, however, a group of robots must be managed in such a way that they remain compact together and approach a private target. The algorithm used in this task is the Aggregative Tracking algorithm.
+
+\end{center}
+
+\tableofcontents \thispagestyle{empty}
+% \listoffigures\thispagestyle{empty}
+
+%%%%%%%%%% Introduction %%%%%%%%%%
+\chapter*{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+This project is divided into two main tasks. The first one involves a data analytics application, while the second one deals with the control for multi-robot systems in ROS 2.
+In detail, the two tasks are divided into the following sub-tasks:
+\begin{itemize}
+    \item \textbf{Task 1 - Distributed Classification via Logistic Regression}: Suppose to have N agents that want to cooperatively determine a nonlinear classifier for a set of points in a given feature space. This task is developed in two ways:
+        \begin{itemize}
+        \item \textbf{Centralized Classification}: Implement a (centralized) Gradient Method to minimize a Logistic Regression Function in order to classify the points;
+        \item \textbf{Distributed Classification}: Implement the Gradient Tracking algorithm to classify the dataset in a distributed fashion.
+        \end{itemize}
+    \item \textbf{Task 2 - Aggregative Optimization for Multi-Robot Systems}: Consider a team of N robots in a two-dimensional environment. The purposes of this task are:
+        \begin{itemize}
+        \item \textbf{Tight formation and proximity to private targets}: Implement a distributed control algorithm that allows the robots to keep the formation tight, and, at the same time, be close to some private targets;
+        \item \textbf{Moving inside a corridor}: Design and implement a new cost function that also includes a term that allows the team to enter in a corridor without colliding with the walls.
+        \end{itemize}
+\end{itemize}
+
+
+%%%%%%%%%% Task 1 %%%%%%%%%%
+\chapter{Distributed Classification via Logistic Regression}
+Suppose to have N agents that want to cooperatively determine a nonlinear classifier for a set of points in a given feature space. A two-dimensional example is shown in Figure \ref{fig:example1}.
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale=.30]{figs/example1} \\
+    \caption{Example of points that can be separated by a non-linear classifier}
+    \label{fig:example1}
+\end{figure}
+
+\section{Distributed Optimization}
+\label{sec:task1.1}
+As a preliminary task it is required to implement the Gradient Tracking algorithm to solve a consensus optimization problem in the form:\\
+\begin{align*}
+    \min_{z} \sum_{i=1}^{N}l_i(z)
+\end{align*}
+with $\math{z} \in \mathbb{R}^{d}$ while $\math{l_i} : \mathbb{R}^{d} \rightarrow \mathbb{R}$ is a quadratic function, for all $\math{i} \in \math{{1,...,N}}$.
+
+\subsection{Gradient Tracking implementation}
+\textbf{Assumptions}\\
+Given a network of \(N\)\ agents communicating according to the graph G=(\{1,...,N\},E), assume that:
+\begin{enumerate}
+    \item Let $a_{ij}$, with $i, j \in \{1, . . . , N\}$ be nonnegative entries of a weighted adjacency matrix $A$ associated to the undirected and connected graph $G$, with $a_{ij} > 0$ and $A$ doubly stochastic;
+    \item For all $i \in \{1, . . . , N\}$, each cost function $l_i : \mathbb{R}^{d} \rightarrow \mathbb{R}$ satisfies the following conditions:
+    \begin{itemize}
+        \item it is strongly convex with coefficient $\mu > 0$ ,i.e., the optimal solution exists and is unique, as:
+        \begin{equation}
+            z^* = \arg \min_{z}  \sum_{i=1}^{N}l_i(z)
+        \end{equation}
+        \item it has Lipschitz continuous gradient with constant $L > 0$.
+    \end{itemize}
+\end{enumerate}
+\textbf{Algorithm}\\
+Consider $z_i^0 \in \mathbb{R}$ and $s_i^0 = \nabla{l_i(z_i^0)}$. For $k = 0, 1,...:$\\
+\begin{equation}
+    z_i^{k+1} = \sum_{j \in N_i} a_{ij}z_j^k - \alpha s_i^k
+\end{equation}
+\begin{equation}
+    s_i^{k+1} = \sum_{j \in N_i} a_{ij}s_j^k + \nabla{l_i(z_i^{k+1})}- \nabla{l_i(z_i^k)}
+\end{equation}
+\textbf{Convergence result}\\
+Let Assumption 1 and 2 hold true, then, there exists \(\alpha^* > 0\) such that for all \(\alpha \in (0, \alpha^*)\), the sequences of local solution estimates \(\{z_i^k\}_{k \in \mathbb{N}}, i = 1, \ldots, N\) generated by the Gradient Tracking algorithm asymptotically converge to a (consensus) solution \(z^*\) of the problem, i.e., for all \(i = 1, \ldots, N\), it holds
+\[
+\lim_{k \to \infty} \|z_i^k - z^*\| = 0.
+\]
+Moreover, the convergence rate is linear/the stability is exponential, i.e., for all \(i = 1, \ldots, N\) there exists \(\rho \in (0, 1)\) such that
+\[
+\|z_i^k - z^*\| \leq \rho \|z_i^{k-1} - z^*\| \leq \rho \|z_i^0 - z^*\| \quad \text{for all } k \in \mathbb{N}.
+\]
+\newpage
+\subsection{Simulation results}
+The following image present the results obtained from the experiments. The parameters used in these experiments are as follows: 
+\begin{itemize}
+    \item maximum number of iteration: 2000
+    \item N, number of nodes in graph G: 5
+    \item d, dimension of z: 2
+    \item \(\alpha\), stepsize of algorithm: \(e^{-2}\)\ 
+\end{itemize}
+
+\subsubsection{Cycle graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.30]{ figs/task1_1/cycle.png} \\
+    \caption{Cycle graph generated for simulation}
+    \label{fig:graph_cycle}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task1_1/cost_cycle} \\
+    \caption{Cost of cycle graph simulation}
+    \label{fig:cost_cycle}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task1_1/grad_cycle} \\
+    \caption{Norm of the gradient of the cost function of cycle graph simulation}
+    \label{fig:grad_cycle}
+\end{figure}
+
+\subsubsection{Star graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.30]{ figs/task1_1/star.png} \\
+    \caption{Star graph generated for simulation}
+    \label{fig:graph_star}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task1_1/cost_star} \\
+    \caption{Cost of star graph simulation}
+    \label{fig:cost_star}
+\end{figure}
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale=.70]{figs/task1_1/grad_star} \\
+    \caption{Norm of the gradient of the cost function of star graph simulation}
+    \label{fig:grad_star}
+\end{figure}
+
+\subsubsection{Binomial graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.30]{ figs/task1_1/binomial.png} \\
+    \caption{Binomial graph generated for simulation}
+    \label{fig:graph_cycle}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task1_1/cost_binomial} \\
+    \caption{Cost of binomial graph simulation}
+    \label{fig:cost_binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task1_1/grad_binomial} \\
+    \caption{Norm of the gradient of the cost function of binomial graph simulation}
+    \label{fig:grad_binomial}
+\end{figure}
+
+The results obtained for various weighted graph patterns (e.g., cycle, binomial, star), where weights are determined using the Metropolis-Hastings method, are encouraging. This is notably observed in the gradient norm illustrate, which decreases linearly, confirming the convergence property of the Gradient Tracking algorithm.
+
+\section{Centralized Classification}
+\label{sec:task1.2}
+Consider a dataset of $M \in N$ points $D^m \in \mathbb{R}^d$, $m = 1,...,M$. Each point is labeled with a binary label $p^m \in \{-1,1\}$ for all $m = 1,...,M$. The separating function is given in the form:
+\begin{equation}
+    \{x \in \mathbb{R}^d | w^t\varphi(x) + b = 0\}
+\end{equation}
+with $\varphi : \mathbb{R}^d \rightarrow \mathbb{R}^q$ a nonlinear function and $w \in \mathbb{R}^q$, $b \in \mathbb{R}$ parameters. So:
+\begin{itemize}
+    \item the points that satisfies $w^t\varphi(D^m) + b \geq 0$ are labeled with $p^m = 1$;
+    \item the points that satisfies $w^t\varphi(D^m) + b < 0$ are labeled with $p^m = -1$.
+\end{itemize}
+In this sub-task the purpose is to implement a (centralized) Gradient Method to minimize a Logistic Regression Function in order to classify the points. In other words, the following optimization problem is solved:
+\begin{equation}
+    \min_{w, b} \sum_{m=1}^{M} \log{(1+\exp{(-p^m(w^\top \varphi(D^m) + b})))}
+\end{equation}
+
+\subsection{(Centralized) Gradient Method implementation}
+\textbf{Separation function}\\
+Given the separation function as follow, it is necessary to define the element $\varphi(D^m)$. 
+\begin{equation}
+    -p^m(w^\top \varphi(D^m) + b
+\end{equation}
+Considering the problem in a two-dimensional context (i.e., $D^m = ([D^m]_1, [D^m]_2) \in \mathbb{R}^2$), the separating function can take the form of an ellipse, line, or generic curve. \\
+Accordingly, define
+\[
+\varphi(D^m) = \begin{pmatrix}
+[D^m]_1 \\
+[D^m]_2 \\
+([D^m]_1)^2 \\
+([D^m]_2)^2 \\
+...\\
+([D^m]_1)^n \\
+([D^m]_2)^n
+\end{pmatrix},
+\]
+depending on the degree of the function under consideration. \\
+For instance, for an ellipse, define $\varphi(D^m)$ as \[
+\varphi(D^m) = \begin{pmatrix}
+[D^m]_1 \\
+[D^m]_2 \\
+([D^m]_1)^2 \\
+([D^m]_2)^2 
+\end{pmatrix},
+\]
+\\
+\textbf{Algorithm}\\
+Initialize $z_i^0 = [w_i^0 b_i^0]^\top = [\boldsymbol{0}]\in \mathbb{R}^{d}$, where $w_i^0\in\mathbb{R}^{q}, b_i^0\in\mathbb{R}$ and so $d=q+1$. For $k=0, 1, ...$:
+\begin{equation}
+    z^{k+1} = z^k - \alpha^k\sum_{h=1}^{M}\nabla{l_h(z^k)}
+\end{equation}
+\subsection{Simulation results}
+The image below illustrates the outcomes of the experiments. The parameters configured for these experiments include:
+\begin{itemize}
+    \item maximum number of iteration: 4000
+    \item M, number of element in dataset: 200
+    \item d, dimension of z: 2
+    \item \(\alpha\), stepsize of algorithm: \(e^{-3}\)\ 
+\end{itemize}
+Several simulations were run for 3 types of separation functions (ellipse, line and generic degree 3 curve). For each of the considered types, we define the optimal $w$, optimal $b$ (that together define optimal $z$), and the equation that defines the separation function.
+\subsubsection{Ellipse}
+\begin{equation}
+w = [-2, 0.5, 4, 1]
+\end{equation}
+\begin{equation}
+b = 1
+\end{equation}
+\begin{equation}
+w[0] \cdot x + w[1] \cdot y + w[2] \cdot x^2 + w[3] \cdot y^2 + b = 0
+\end{equation}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.80]{ figs/task1_2/ellipse.png} \\
+    \caption{Ellipse classification}
+    \label{fig:ellipse}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task1_2/cost_ellipse} \\
+    \caption{Cost function of ellipse simulation}
+    \label{fig:cost_ellipse}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task1_2/grad_ellipse} \\
+    \caption{Norm of the gradient of the cost function of ellipse simulation}
+    \label{fig:grad_ellipse}
+\end{figure}
+
+\subsubsection{Line}
+\begin{equation}
+w = [-1.6, 2.1]
+\end{equation}
+\begin{equation}
+b = 1
+\end{equation}
+\begin{equation}
+w[0] \cdot x + w[1] \cdot y + b = 0
+\end{equation}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.80]{ figs/task1_2/line.png} \\
+    \caption{Line classification}
+    \label{fig:line}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_2/cost_line.png} \\
+    \caption{Cost function of line simulation}
+    \label{fig:cost_line}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_2/grad_line.png} \\
+    \caption{Norm of the gradient of the cost function of line simulation}
+    \label{fig:grad_line}
+\end{figure}
+
+\subsubsection{Generic curve}
+\begin{equation}
+w = [-1, 8.0, -13, -12, 20, -3.0]
+\end{equation}
+\begin{equation}
+b = 1
+\end{equation}
+\begin{equation}
+w[0] \cdot x + w[1] \cdot y + w[2] \cdot x^2 + w[3] \cdot y^2 + w[4] \cdot x^3 + w[5] \cdot y^3 + b = 0
+\end{equation}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.80]{ figs/task1_2/curve.png} \\
+    \caption{Curve classification}
+    \label{fig:curve}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_2/cost_curve.png} \\
+    \caption{Cost function of curve simulation}
+    \label{fig:cost_curve}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_2/grad_curve.png} \\
+    \caption{Norm of the gradient of the cost function of curve simulation}
+    \label{fig:grad_curve}
+\end{figure}
+
+\section{Distributed Classification}
+In this sub-task the dataset is splitt into $N$ subsets, one for each agent $i \in \{1,...,N \}$. In this case it is required to implement the Gradient Tracking algorithm to classify the dataset in a distributed fashion.
+
+\subsection{Implementation}
+To address task 1.3, it was integrated the results obtained from tasks \ref{sec:task1.1} and \ref{sec:task1.2}.
+\\
+The Gradient Tracking algorithm was adapted, starting from one implemented in task \ref{sec:task1.1} for solving a distributed optimization problem among a network of agents, to address the classification problem described in task \ref{sec:task1.2}, where the problem was solved using centralized algorithm to minimize a logistic regression function.
+The adaptation aim to achieve distributed solution across the network.
+\\
+The implementation of distributed Gradient Tracking allowed each agent to update its parameters $w_i$ and $b_i$ using only local information and communication with its neighbors according to the graph $G$ structure.
+\\
+The dataset was partitioned into $N$ subsets, with each agent receiving a random subset, while maintaining identical definitions for the classification and separation functions as outlined in task \ref{sec:task1.2}.
+
+
+
+\subsection{Simulation results}
+The image below illustrates the outcomes of the experiments. The parameters configured for these experiments include:
+\begin{itemize}
+    \item maximum number of iteration: 3000
+    \item M, number of element in dataset: 200  
+    \item N, number of nodes in graph: 5  
+    \item d, dimension of z: 2
+    \item \(\alpha\), stepsize of algorithm: \(e^{-3}\)\ 
+\end{itemize}
+Several simulations were run for 3 types of separation functions (ellipse, line and generic degree 3 curve), as in task \ref{sec:task1.2}. For each of the considered type,we define the optimal $w$, optimal $b$ (that together define optimal $z$), and the equation that defines the separation function. In addiction for each separation function were run several simulation for different weighted graph patterns (e.g., cycle,
+path, star, binomial), as in task \ref{sec:task1.1}. 
+\subsubsection{Ellipse Binomial Graph}
+\begin{equation}
+w = [-2, 0.5, 4, 1]
+\end{equation}
+\begin{equation}
+b = 1
+\end{equation}
+\begin{equation}
+w[0] \cdot x + w[1] \cdot y + w[2] \cdot x^2 + w[3] \cdot y^2 + b = 0
+\end{equation}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.40]{ figs/task1_3/ellipse/binomial.png} \\
+    \caption{Binomial graph}
+    \label{fig:binomial_ellipse}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.60]{ figs/task1_3/ellipse/classification_binomial} \\
+    \caption{Ellipse with binomial classification}
+    \label{fig:classification_binomial}
+\end{figure}
+Percentage of mis-classifised points:
+\begin{itemize}
+    \item training error: 2.5\%
+    \item test error: 3\%
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/ellipse/cost_binomial} \\
+    \caption{Cost function of the ellipse with binomial graph simulation}
+    \label{fig:cost_binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/ellipse/grad_binomial} \\
+    \caption{Norm of the gradient of the cost function of the ellipse with binomial graph simulation}
+    \label{fig:grad_binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/ellipse/consensus_error_binomial} \\
+    \caption{Consensus result of the ellipse with binomial graph simulation}
+    \label{fig:consensus_error_binomial}
+\end{figure}
+
+\subsubsection{Ellipse Star Graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.40]{ figs/task1_3/ellipse/star.png} \\
+    \caption{Star graph}
+    \label{fig:star_ellipse}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.60]{ figs/task1_3/ellipse/classification_star.png} \\
+    \caption{Ellipse with star classification}
+    \label{fig:classification_star}
+\end{figure}
+Percentage of mis-classifised points:
+\begin{itemize}
+    \item training error: 2.5\%
+    \item test error: 3\%
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/ellipse/cost_star} \\
+    \caption{Cost function of the ellipse with star graph simulation}
+    \label{fig:cost_star}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/ellipse/grad_star} \\
+    \caption{Norm of the gradient of the cost function with star graph simulation}
+    \label{fig:grad_star}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/ellipse/consensus_error_star} \\
+    \caption{Consensus result of the ellipse with star graph simulation}
+    \label{fig:consensus_error_star}
+\end{figure}
+
+
+\subsubsection{Ellipse Cycle Graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.40]{ figs/task1_3/ellipse/cycle.png} \\
+    \caption{Cycle graph}
+    \label{fig:cycle_ellipse}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.60]{ figs/task1_3/ellipse/classification_cycle.png} \\
+    \caption{Ellipse with cycle classification}
+    \label{fig:classification_cycle}
+\end{figure}
+Percentage of mis-classifised points:
+\begin{itemize}
+    \item training error: 2.5\%
+    \item test error: 3\%
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/ellipse/cost_cycle.png} \\
+    \caption{Cost function of the ellipse with cycle graph simulation}
+    \label{fig:cost_cycle}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/ellipse/grad_cycle.png} \\
+    \caption{Norm of the gradient of the cost function of the cycle with binomial graph simulation}
+    \label{fig:grad_cycle}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/ellipse/consensus_error_cycle.png} \\
+    \caption{Consensus result of the ellipse with cycle graph simulation}
+    \label{fig:consensus_error_cycle}
+\end{figure}
+\subsubsection{Ellipse Path Graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.40]{ figs/task1_3/ellipse/path.png} \\
+    \caption{Path graph}
+    \label{fig:path_ellipse}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.60]{ figs/task1_3/ellipse/classification_path.png} \\
+    \caption{Ellipse with path classification}
+    \label{fig:classification_path}
+\end{figure}
+Percentage of mis-classifised points:
+\begin{itemize}
+    \item training error: 2.5\%
+    \item test error: 3\%
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/ellipse/cost_path.png} \\
+    \caption{Cost function of the ellipse with path graph simulation}
+    \label{fig:cost_path}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/ellipse/grad_path.png} \\
+    \caption{Norm of the gradient of the cost function with path graph simulation}
+    \label{fig:grad_path}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/ellipse/consensus_error_path.png} \\
+    \caption{Consensus result of the ellipse with path graph simulation}
+    \label{fig:consensus_error_path}
+\end{figure}
+
+\subsubsection{Line Binomial Graph}
+\begin{equation}
+w = [-1.6, 2.1]
+\end{equation}
+\begin{equation}
+b = 1
+\end{equation}
+\begin{equation}
+w[0] \cdot x + w[1] \cdot y + b = 0
+\end{equation}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.40]{ figs/task1_3/line/binomial.png} \\
+    \caption{Binomial graph}
+    \label{fig:binomial_line}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.60]{ figs/task1_3/line/classification_binomial.png} \\
+    \caption{Line with binomial graph classification}
+    \label{fig:classification_binomial}
+\end{figure}
+Percentage of mis-classifised points:
+\begin{itemize}
+    \item training error: 1\%
+    \item test error: 1.5\%
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/line/cost_binomial.png} \\
+    \caption{Cost function of the line with binomial graph simulation}
+    \label{fig:cost_binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/line/grad_binomial.png} \\
+    \caption{Norm of the gradient of the cost function of the line with binomial graph simulation}
+    \label{fig:grad_binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/line/consensus_error_binomial.png} \\
+    \caption{Consensus result of the line with binomial graph simulation}
+    \label{fig:consensus_error_binomial}
+\end{figure}
+
+\subsubsection{Line Star Graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.40]{ figs/task1_3/line/star.png} \\
+    \caption{Star graph}
+    \label{fig:star_line}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.60]{ figs/task1_3/line/classification_star.png} \\
+    \caption{Line with star classification}
+    \label{fig:classification_star}
+\end{figure}
+Percentage of mis-classifised points:
+\begin{itemize}
+    \item training error: 1\%
+    \item test error: 1.5\%
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/line/cost_star.png} \\
+    \caption{Cost function of the line with star graph simulation}
+    \label{fig:cost_star}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/line/grad_star.png} \\
+    \caption{Norm of the gradient of the cost function of the line with star graph simulation}
+    \label{fig:grad_star}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/line/consensus_error_star.png} \\
+    \caption{Consensus result of the line with star graph simulation}
+    \label{fig:consensus_error_star}
+\end{figure}
+
+\subsubsection{Generic Curve Binomial Graph}
+\begin{equation}
+w = [-0.3, 7.0, -0.5, -0.2, 2.7, -15.0]
+\end{equation}
+\begin{equation}
+b = 1
+\end{equation}
+\begin{equation}
+w[0] \cdot x + w[1] \cdot y + w[2] \cdot x^2 + w[3] \cdot y^2 + w[4] \cdot x^3 + w[5] \cdot y^3 + b = 0
+\end{equation}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.40]{ figs/task1_3/curve/binomial.png} \\
+    \caption{Binomial graph}
+    \label{fig:binomial_curve}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.60]{ figs/task1_3/curve/classification_binomial.png} \\
+    \caption{Curve with binomial classification}
+    \label{fig:classification_binomial}
+\end{figure}
+Percentage of mis-classifised points:
+\begin{itemize}
+    \item training error: 1.5\%
+    \item test error: 1.5\%
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/curve/cost_binomial.png} \\
+    \caption{Cost function of the curve with binomial graph simulation}
+    \label{fig:cost_binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/curve/grad_binomial.png} \\
+    \caption{Norm of the gradient of the cost function of the curve with binomial graph simulation}
+    \label{fig:grad_binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/curve/consensus_error_binomial.png} \\
+    \caption{Consensus result of the curve with binomial graph simulation}
+    \label{fig:consensus_error_binomial}
+\end{figure}
+\subsubsection{Generic Curve Star Graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.40]{ figs/task1_3/curve/star.png} \\
+    \caption{Star graph}
+    \label{fig:star_curve}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.60]{ figs/task1_3/curve/classification_star.png} \\
+    \caption{Curve with star classification}
+    \label{fig:classification_star}
+\end{figure}
+Percentage of mis-classifised points:
+\begin{itemize}
+    \item training error: 1\%
+    \item test error: 1.5\%
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/curve/cost_star.png} \\
+    \caption{Cost function of the curve with star graph simulation}
+    \label{fig:cost_star}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/curve/grad_star.png} \\
+    \caption{Norm of the gradient of the cost function of the curve with star graph simulation}
+    \label{fig:grad_star}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{ figs/task1_3/curve/consensus_error_star.png} \\
+    \caption{Consensus result of the curve with star graph simulation}
+    \label{fig:consensus_error_star}
+\end{figure}
+\newpage \\
+
+\noindent
+Analyzing the results obtained with different configurations of separation functions and the graph \( G \) used, we observed convergence towards a consensus solution, like in task \ref{sec:task1.1}, but specifically applied to the classification problem outlined in task \ref{sec:task1.2}.
+\\
+In summary, we effectively integrated distributed optimization methodologies with supervised classification to tackle the complex problem of distributed classification using Gradient Tracking.
+
+%%%%%%%%%% Task 2 %%%%%%%%%%
+\chapter{Aggregative Optimization for Multi-Robot Systems}
+In this task, a team of $N$ robots in a two-dimensional environment is considered. The position of robot $i \in {1,...,N}$ at iteration $k \in N$ is denoted by $z_{i}^k \in \mathbb{R}^2$ and by $z^k \in \mathbb{R}^{2N}$ the stack vector of positions of the entire team is denoted.
+First, the Aggregative Gradient Tracking algorithm is required to be used, then implemented on ROS 2, and subsequently applied with a different cost function (because the objective of the robot team changes).
+
+\section{Problem Set-up}
+\label{sec:task2.1}
+The goal of this task is to implement a distributed control algorithm that allows the robots to keep the formation tight, and, at the same time, be close to some private targets. An illustrative example is shown in Figure \ref{fig:example2}.
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale=.30]{figs/example2} \\
+    \caption{Example of a team of robots (blue circle) and targets (red crosses).}
+    \label{fig:example2}
+\end{figure}
+\\
+So the following aggregative optimization problem is solved:
+\begin{equation}
+    \min_{z \in \mathbb{R}^d} \sum_{i=1}^{N} l_i(z_i,\sigma(z))
+\end{equation}
+\\
+with:
+\begin{equation}
+    \sigma(z) = \frac{\sum_{i=1}^{N}\phi_i(z_i)}{N} 
+\end{equation}
+where $l_i : \mathbb{R}^2 \times \mathbb{R}^d \rightarrow \mathbb{R}$ and $\phi_i : \mathbb{R}^2 \rightarrow \mathbb{R}^d$. In this scenario, agent $i$ is aware only of the decision variable $z_i$ and of the functions $l_i$ and $\phi_i$. The global aggregative variable $\sigma(z)$ can be seen as the barycenter of the team, and, hence, $\phi_i(z_i) = z_i$ for all $i = 1,...,N$.
+
+\subsection{Cost function}
+\begin{equation}
+    l_i(z_i^k, \sigma(z^k))=\sum_{i=1}^{N} \left( \gamma \cdot \|z^k _i - r_i\|^2 + (1-\gamma)\cdot \|z^k _i - s^k _i\|^2 \right)
+\end{equation}
+where
+\begin{itemize}
+    \item $r_i \in \mathbb{R}^2$ represent the target position associated to a $i-th$ robot;
+    \item $\gamma>0$ represent the weight associated with the cost component related to close to private target
+    \item $s_i^k\in \mathbb{R}^2$ is the estimate of $sigma(z^k)$ for i-th robot at iteration k
+    \item $v_i^k\in \mathbb{R}^2$ is the estimate of $\nabla_2 l_i(z_i^K, \sigma(z^k)$ for i-th robot at iteration k
+\end{itemize}
+\subsection{Aggregative Tracking algorithm implementation}
+\textbf{Convergence}\\
+Assume:
+\begin{itemize}
+    \item \( G \) is a strongly connected and aperiodic digraph, and \( A \) is doubly stochastic;
+    \item that each function \( l_i \) is strongly convex, the gradients \( \nabla_1 l_i \) and \( \nabla_2 l_i \) are Lipschitz continuous, and \( \phi_i \) is differentiable and Lipschitz continuous.
+\end{itemize}
+ Then, there exists \( \alpha^* \) such that for all \( \alpha \in (0, \alpha^*) \), the sequences of local solution estimates \( \{z_1^k, \ldots, z_N^k\}_{k \in \mathbb{N}} \) generated by the aggregative tracking distributed optimization algorithm satisfy
+\[
+\lim_{k \to \infty} \|z_i^k - z_i^*\| = 0
+\]
+at a linear rate, for all \( i = 1, \ldots, N \).
+\newpage
+\noindent
+\textbf{Algorithm}\\
+Consider $z_i^0 \in \mathbb{R}^{2}$, $s_i^0 = \phi_i(z_i^0)$, $v_i^0 = \nabla_2 l_i(z_i^0, s_i^0)$. For $k=0, 1, ...$: 
+\begin{equation}
+    z_i^{k+1} = z_i^k - \alpha(\nabla_1 l_i(z_i^k, s_i^k) + \nabla \phi_i(z_i^k)v_i^k)
+\end{equation}
+\begin{equation}
+    s_i^{k+1} = \sum_{j \in N_i} a_{ij}s_j^k + \phi_i(z_i^{k+1}) - \phi_i(z_i^k)
+\end{equation}
+\begin{equation}
+    v_i^{k+1} = \sum_{j \in N_i} a_{ij}v_j^k + \nabla_2{l_i(z_i^{k+1}, s_i^{k+1})} - \nabla_2{l_i(z_i^k, s_i^k)}
+\end{equation}
+
+\subsection{Simulation results}
+The following image present the results obtained from the experiments. The parameters used in these experiments are as follows: 
+\begin{itemize}
+    \item maximum number of iteration: 4000
+    \item N, number of nodes in graph G: 4
+    \item \(n_i\), dimension of z: 2
+    \item \(\alpha\), stepsize of algorithm: \(e^{-3}\)\ 
+    \item \(z_i^0\)\, vector of \(n_i\) random value according to a discrete uniform distribution \(U\{-1,5\}\) 
+    \item \(r_i\)\, random value according to a discrete uniform distribution \(U\{-1,5\}\)
+\end{itemize}
+
+\subsubsection{Binomial graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.30]{ figs/task2_1/binomial} \\
+    \caption{Binomial graph generated for simulation}
+    \label{fig:binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task2_1/cost_binomial} \\
+    \caption{Cost of binomial graph simulation}
+    \label{fig:cost_binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task2_1/grad_binomial} \\
+    \caption{Norm of the gradient of the cost function of binomial graph simulation}
+    \label{fig:grad_binomial}
+\end{figure}
+
+\subsubsection{Star graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.30]{ figs/task2_1/star} \\
+    \caption{Star graph generated for simulation}
+    \label{fig:binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task2_1/cost_star} \\
+    \caption{Cost of star graph simulation}
+    \label{fig:cost_star}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task2_1/grad_star} \\
+    \caption{Norm of the gradient of the cost function of star graph simulation}
+    \label{fig:grad_star}
+\end{figure}
+Evaluating the reported results, we observe successful execution, particularly evident from the linear decrease observed in the gradient plot.
+
+\section{ROS 2 Implementation}
+\label{sec:task2.2}
+ROS 2 (Robot Operating System 2) is a set of software frameworks for developing robotic applications, designed with several advanced features:
+\begin{itemize}
+    \item \textbf{Security}: Implements advanced security functions, such as authentication, authorization, and encryption, to protect communications between nodes.
+    \item \textbf{Real-time integration}: Supports real-time execution, essential for many critical robotic applications.
+    \item \textbf{Scalability}: Can manage large-scale robot networks, facilitating the development of distributed applications.
+    \item \textbf{Multi-platform support}: Designed to run on a variety of operating systems, including Linux, Windows, and macOS.
+    \item \textbf{DDS Middleware}: Uses the Data Distribution Service (DDS) as the default communication middleware, improving the management of Quality of Service (QoS).
+\end{itemize}
+\\
+ROS 2 includes fundamental features such as nodes, messages, services, and actions, introducing a more modular and flexible architecture to meet the needs of modern robotic applications.
+
+\subsection{Agents}
+In this ROS 2 implementation, $N+1$ of agents are involved: 
+\begin{itemize}
+    \item $N$ robot agents;
+    \item data collector.
+\end{itemize}
+Each robot agent implements the algorithm, the same one defined for task \ref{sec:task2.1}, locally and communicates with neighboring agents to exchange useful information for the advancement of the distributed algorithm. Additionally, each robot agent sends a message to the data collector at the final iteration, containing information representing its state at that point. 
+\\
+The data collector receives messages from all agents and its purpose is to aggregate the information to track the evolution of the cost function, the norm of the cost function gradient across iterations, and run visualization animations.
+
+\subsection{Agent messages}
+The message that agents send to each other:
+\begin{center}
+    $msg=[i, k, z_i^k, s_i^k, v_i^k]$
+\end{center}
+where:
+\begin{itemize}
+    \item $i$ represents the agent id;
+    \item $k$ represents the k-th iteration;
+    \item $z_i^k \in \mathbb{R}^{n_i}$ represents the decision variable $z$ computed by the $i-th$ agent at the $k-th$ iteration;
+    \item $s_i^k \in \mathbb{R}^{n_i}$ represents the $s$ variable computed by the $i-th$ agent at the $k-th$ iteration;
+    \item $v_i^k \in \mathbb{R}^{n_i}$ represents the $v$ variable computed by the $i-th$ agent at the $k-th$ iteration.
+\end{itemize}
+\\
+The message that agents send to the data collector:
+\begin{center}
+    $msg=[i, z_i, s_i, r_i, l_i, grad_i]$
+\end{center}
+where:
+\begin{itemize}
+    \item $i$ represents the agent id;
+    \item $z_i \in \mathbb{R}^{2 \times K}$ represents the decision variable $z$ computed by the $i-th$ agent for each iteration (K is number of iterations);
+    \item $s_i \in \mathbb{R}^{2 \times K}$ represents the $s$ variable computed by the $i-th$ agent for each iteration;
+    \item $r_i \in \mathbb{R}^{2}$ represents the target position associated to a $i-th$ robot
+    \item $l_i : \mathbb{R}^2 \times \mathbb{R}^d \rightarrow \mathbb{R}$ represents the cost function computed by the $i-th$ agent;
+    \item $grad_i \in \mathbb{R}^{2\times K}$ is the stack of the gradient of each iteration, where $grad_i^k = \nabla_1 l_i(z_i^k, s_i^k) + \nabla \phi_i(z_i^k)v_i^k$ for each $k=0,...,K-1$.
+\end{itemize}
+
+\subsection{Simulation results}
+The image below illustrates the outcomes of the experiments. The parameters configured for these experiments include:
+\begin{itemize}
+    \item maximum number of iteration: 1000
+    \item N, number of nodes in graph G: 4
+    \item \(n_i\), dimension of z: 2
+    \item \(\alpha\), stepsize of algorithm: \(e^{-2}\)\ 
+    \item \(z_i^0\)\, vector of \(n_i\) random value according to a discrete uniform distribution \(U\{-1,5\}\) 
+    \item \(r_i\)\, random value according to a discrete uniform distribution \(U\{-1,5\}\)
+\end{itemize}
+
+Z e R inizializzati con x e y random.uniform(-1,5)
+\subsubsection{Binomial graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.30]{ figs/task2_2/binomial} \\
+    \caption{Binomial graph generated for simulation}
+    \label{fig:binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task2_2/cost_binomial} \\
+    \caption{Cost of binomial graph simulation}
+    \label{fig:cost_binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task2_2/grad_binomial} \\
+    \caption{Norm of the gradient of the cost function of binomial graph simulation}
+    \label{fig:grad_binomial}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figs/task2_2/animation/binomial1}
+        \label{fig:image1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figs/task2_2/animation/binomial2}
+        \label{fig:image2}
+    \end{subfigure}
+    \vskip\baselineskip
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figs/task2_2/animation/binomial3}
+        \label{fig:image3}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figs/task2_2/animation/binomial4}
+        \label{fig:image4}
+    \end{subfigure}
+    \caption{Animation frame of the binomial graph simulation}
+    \label{fig:animation_binomial}
+\end{figure}
+
+\subsubsection{Star graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.30]{ figs/task2_2/star} \\
+    \caption{Star graph generated for simulation}
+    \label{fig:binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task2_2/cost_star} \\
+    \caption{Cost of star graph simulation}
+    \label{fig:cost_star}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task2_2/grad_star} \\
+    \caption{Norm of the gradient of the cost function of star graph simulation}
+    \label{fig:grad_star}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ figs/task2_2/animation/star1}
+        \label{fig:image1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ figs/task2_2/animation/star2}
+        \label{fig:image2}
+    \end{subfigure}
+    \vskip\baselineskip
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ figs/task2_2/animation/star3}
+        \label{fig:image3}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ figs/task2_2/animation/star4}
+        \label{fig:image4}
+    \end{subfigure}
+    \caption{Animation frame of the star graph simulation}
+    \label{fig:animation_star}
+\end{figure}
+
+\section{Moving inside a corridor}
+In addition to the goals of sub-task \ref{sec:task2.2}, there is the further goal of having the robot team walk along a corridor that separates them from private targets, as shown in Figure \ref{fig:example3}.
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale=.30]{figs/example3} \\
+    \caption{Example of a team of robots (blue circle) that must cross a corridor to reach private targets (red crosses).}
+    \label{fig:example3}
+\end{figure}
+\subsection{Implementation}
+In this sub-task, the algorithm used is the same as in Task \ref{sec:task1.1}, but the cost function has been modified to ensure that the robots pass through a defined corridor to reach their targets.
+\\
+As before, the solution is implemented using ROS 2. Therefore, the operation of the agents and their communication remains the same as in Task \ref{sec:task2.2}. Each robot agent executes the algorithm locally, exchanging information with neighbors and sending final results to the data collector for aggregation and visualization.
+
+\subsection{Cost function}
+\begin{itemize}
+    \item \textbf{corridor\_length}: length along the \(x\)-axis of the corridor.
+    \item \textbf{corridor\_width}: width along the \(y\)-axis of the corridor.
+    \item \textbf{corridor\_centre}: value on the \(x\)-axis of the central point of the corridor.
+    \item \textbf{s}: parameter of the function, must be greater than the maximum possible distance of the robots from the corridor walls.
+    \item \boldsymbol{x_c} and \boldsymbol{y_c}: corridor limits on the \(x\)-axis and \(y\)-axis, respectively.
+\end{itemize}
+
+\begin{align}
+\text{wall}_x &= \text{corridor\_centre}\\
+p_x &= \frac{1}{\left(\frac{\text{corridor\_length} + 3}{2}\right)^6} = \\
+p_y &= \frac{1}{\left(\frac{s}{2}\right)^6}\\
+A &= p_x (z^k_i - \text{wall}_x)^6 + p_y \left(z^k_i - \left(y_c[0] - \frac{\text{corridor\_width} \cdot \frac{s}{2}}{2}\right)\right)^6 - 1 \\
+B &= p_x (z^k_i - \text{wall}_x)^6 + p_y \left(z^k_i - \left(y_c[1] + \frac{\text{corridor\_width} \cdot \frac{s}{2}}{2}\right)\right)^6 - 1 \\
+\text{corridor}(z^k_i) &= \frac{5}{A} + \frac{5}{B} 
+\end{align}
+
+In the image shown below, you can visualize the function $\text{corridor}(z^k_i)$. Specifically, the purple-colored area represents the region where the inequality $\text{corridor}(z^k_i) < 0$ holds, indicating the area through which the robots must pass.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.25]{ figs/task2_3/corridor_function.png} \\
+    \caption{$\text{corridor}(z^k_i) < 0$}
+    \label{fig:corridor_function}
+\end{figure}
+
+\begin{equation}
+cost(z^k) =\sum_{i=1}^{N} \left( \gamma \cdot \|z^k _i - r_i\|^2 + (1-\gamma)\cdot \|z^k _i - s^k _i\|^2 - log(\text{corridor}(z^k_i)) \right)
+\end{equation}
+\subsection{Simulation Results}
+The following image present the results obtained from the experiments. The parameters used in these experiments are as follows: 
+\begin{itemize}
+    \item maximum number of iteration: 1000
+    \item N, number of nodes in graph G: 4
+    \item \(n_i\), dimension of z: 2
+    \item \(\alpha\), stepsize of algorithm: \(e^{-2}\)\ 
+    \item \(z_i^0\)\, vector of \(n_i=2\) random value according to a discrete uniform distribution, the first (represent the x axis in our problem) as \(U\{-3,1\}\) and the second (represent the y axis in our problem) as \(U\{0,6\}\)
+    \item \(r_i\)\,  vector of \(n_i=2\) random value according to a discrete uniform distribution, the first (represent the x axis in our problem) as \(U\{8,11\}\) and the second (represent the y axis in our problem) as \(U\{0,1\}\)
+    \item \(x_c=[3,6] ; y_c=[2,4]\) define the boundaries of the corridor.
+    \item corridor length\( =3\)
+    \item corridor width\( =2\)
+    \item corridor centre\( =3 + \frac{\text{corridor\_length}}{2}\)
+    \item s\( =12\)
+    \end{itemize}
+
+\subsubsection{Binomial graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.30]{ figs/task2_3/binomial} \\
+    \caption{Binomial graph generated for simulation}
+    \label{fig:binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task2_3/cost_binomial} \\
+    \caption{Cost of binomial graph simulation}
+    \label{fig:cost_binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task2_3/grad_binomial} \\
+    \caption{Norm of the gradient of the cost function of binomial graph simulation}
+    \label{fig:grad_binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figs/task2_3/animation/binomial1}
+        \label{fig:image1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figs/task2_3/animation/binomial2}
+        \label{fig:image2}
+    \end{subfigure}
+    \vskip\baselineskip
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figs/task2_3/animation/binomial3}
+        \label{fig:image3}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figs/task2_3/animation/binomial4}
+        \label{fig:image4}
+    \end{subfigure}
+    \caption{Animation frame of the binomial graph simulation}
+    \label{fig:animation_binomial}
+\end{figure}
+
+\subsubsection{Star graph}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.30]{ figs/task2_3/star} \\
+    \caption{Star graph generated for simulation}
+    \label{fig:binomial}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task2_3/cost_star} \\
+    \caption{Cost of star graph simulation}
+    \label{fig:cost_star}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=.70]{figs/task2_3/grad_star} \\
+    \caption{Norm of the gradient of the cost function of star graph simulation}
+    \label{fig:grad_star}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ figs/task2_3/animation/star1}
+        \label{fig:image1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ figs/task2_3/animation/star2}
+        \label{fig:image2}
+    \end{subfigure}
+    \vskip\baselineskip
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ figs/task2_3/animation/star3}
+        \label{fig:image3}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{ figs/task2_3/animation/star4}
+        \label{fig:image4}
+    \end{subfigure}
+    \caption{Animation frame of the star graph simulation}
+    \label{fig:grid_of_images}
+\end{figure}
+\noindent
+As in task \ref{sec:task2.1}, also in this task, despite it being a more complex trajectory, analyzing the results we notice that the execution is successful, highlighted in particular by the linear decrease observed in the gradient graph.
+
+%%%%%%%%%% Conclusions %%%%%%%%%%
+\chapter*{Conclusions}
+\addcontentsline{toc}{chapter}{Conclusions}
+Through the execution of this project, various objectives were addressed, leading to the implementation of distributed algorithms for the classification of points in a dataset and for the management and control of a team of robots.The reported results demonstrate the successful completion of all tasks. The project milestones include:
+\begin{itemize}
+    \item \textbf{Task 1 - Distributed Classification via Logistic Regression}: Suppose to have N agents that want to cooperatively determine a nonlinear classifier for a set of points in a given feature space. This task is developed in two ways:
+        \begin{itemize}
+        \item \textbf{Centralized Classification}: Implement a (centralized) Gradient Method to minimize a Logistic Regression Function in order to classify the points;
+        \item \textbf{Distributed Classification}: Implement the Gradient Tracking algorithm to classify the dataset in a distributed fashion.
+        \end{itemize}
+    \item \textbf{Task 2 - Aggregative Optimization for Multi-Robot Systems}: Consider a team of N robots in a two-dimensional environment. The purposes of this task are:
+        \begin{itemize}
+        \item \textbf{Tight formation and proximity to private targets}: Implement a distributed control algorithm that allows the robots to keep the formation tight, and, at the same time, be close to some private targets;
+        \item \textbf{Moving inside a corridor}: Design and implement a new cost function that also includes a term that allows the team to enter in a corridor without colliding with the walls.
+        \end{itemize}
+\end{itemize}
+
+\end{document}
